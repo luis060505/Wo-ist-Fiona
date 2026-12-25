@@ -27,7 +27,7 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:0 18px calc(env(safe-ar
 button{width:100%;min-height:80px;border:0;border-radius:28px;font:inherit;font-size:21px;font-weight:800;cursor:pointer;background:#fff;color:#33203a;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .12s,background .4s,color .4s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:active{transform:scale(.96)}
 .out #btn{background:#ff8a4c;color:#2a1206}
-#hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 114px);text-align:center;font-size:13px;font-weight:600;opacity:.8;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 180px);text-align:center;font-size:13px;font-weight:600;opacity:.8;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #bubble{position:absolute;transform:translate(-50%,-100%);padding:9px 15px;border-radius:18px;background:#fff;color:#33203a;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none}
 #level{display:block;width:260px;white-space:nowrap;min-height:0;margin:8px auto 0;padding:9px 14px 10px;border-radius:18px;background:rgba(20,14,24,.45);color:#fff;font-size:14px;box-shadow:none;pointer-events:auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .out #level{background:rgba(20,14,24,.45);color:#fff}
@@ -44,6 +44,7 @@ button:active{transform:scale(.96)}
 .tiles div{background:#f3e7dd;border-radius:16px;padding:10px 12px;font-size:12px}
 .tiles div:first-child{grid-column:1/-1}
 .tiles b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+#pills{display:flex;gap:6px}#pills span{flex:1;text-align:center;background:#f3e7dd;border-radius:10px;padding:6px 0;font-size:11px}#pills b{display:block;font-size:17px}
 #chart{display:flex;align-items:flex-end;gap:6px;height:120px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
 .col i{width:100%;max-width:30px;background:#e8743b;border-radius:6px 6px 0 0}
@@ -54,8 +55,11 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
 #csvText{width:100%;height:110px;margin-top:10px;font:12px monospace}
 #toast{position:absolute;left:50%;top:38%;z-index:4;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;width:max-content;max-width:90%;padding:14px 22px;border-radius:22px;background:#ffc94d;color:#33203a;font-weight:800;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s cubic-bezier(.3,1.6,.5,1)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#offline{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 140px);transform:translateX(-50%);white-space:nowrap;background:#b3261e;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:700}
+#offline{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 206px);transform:translateX(-50%);white-space:nowrap;background:#b3261e;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:700}
 #offline[hidden]{display:none}
+#pill{min-height:56px;font-size:17px;border-radius:20px;margin-bottom:10px;background:rgba(255,255,255,.82);color:#33203a}
+.out #pill{color:#33203a}#pill.done,.out #pill.done{background:#2f9e5f;color:#fff}
+@media (max-height:720px){#hint{display:none}}
 #err{position:absolute;top:45%;width:100%;text-align:center;padding:0 24px}
 </style>
 </head>
@@ -69,7 +73,7 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
     <button id="level" type="button" aria-label="Statistik öffnen"><span class="row"><span id="lv">⭐ Level 1</span><span id="lvLeft"></span></span><span class="track"><i id="lvBar"></i></span></button>
   </header>
   <div id="err"></div><div id="offline" role="alert" hidden>Keine Verbindung zum Server</div><div id="bubble" aria-live="polite"></div><div id="hint">↔ Wischen zum Drehen</div>
-  <footer><button id="btn" type="button">🌿 Nach draußen gegangen</button></footer>
+  <footer><button id="pill" type="button" disabled>💊 Tablette gegeben</button><button id="btn" type="button">🌿 Nach draußen gegangen</button></footer>
   <div id="toast" role="status"></div>
   <div id="sheet" hidden><div class="panel" role="dialog" aria-label="Statistik">
     <h2 id="sLevel">Level 1</h2><span class="track"><i id="sBar"></i></span><p id="sNext"></p>
@@ -78,6 +82,7 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
       <div>Im Schnitt<b id="sAvg"></b></div><div>Längster<b id="sLong"></b></div>
     </div>
     <h3>Letzte 7 Tage <small>(Minuten)</small></h3><div id="chart"></div>
+    <h3>💊 Tablette, letzte 7 Tage</h3><div id="pills"></div>
     <h3>Letzte Ausflüge</h3><ul id="trips"></ul>
     <button id="download" type="button">⬇️ CSV herunterladen</button>
     <button id="copy" type="button">📋 CSV kopieren</button><textarea id="csvText" readonly hidden aria-label="CSV-Daten"></textarea>
@@ -105,12 +110,29 @@ function tick(){
 }
 // Gemeinsamer Stand vom Server
 const btn=document.getElementById('btn');
-async function sync(body){
+const pill=document.getElementById('pill');
+let undoTimer=0;
+const tagesbeginn=()=>new Date().setHours(0,0,0,0);
+const heute=()=>(window.fionaPills||[]).find(t=>t>=tagesbeginn());
+function renderPill(){
+  if(undoTimer)return;
+  const t=heute();pill.classList.toggle('done',!!t);
+  pill.textContent=t?'✅ Tablette heute um '+new Date(t+offset).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'💊 Tablette gegeben';
+}
+// Schon gegeben: erst ein zweites Tippen nimmt den Eintrag zurück
+pill.onclick=async()=>{
+  const given=!!heute();
+  if(given&&!undoTimer){pill.textContent='Schon gegeben! Nochmal tippen = zurücknehmen';undoTimer=setTimeout(()=>{undoTimer=0;renderPill()},3000);return}
+  clearTimeout(undoTimer);undoTimer=0;
+  if(navigator.vibrate)navigator.vibrate(30);
+  pill.disabled=true;await sync({gegeben:!given,tagesbeginn:tagesbeginn()},'api/tablette');pill.disabled=false;
+};
+async function sync(body,url='api/status'){
   try{
-    const r=await fetch('api/status',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+    const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
     if(r.status===401){location.replace('login.html');return}
     if(!r.ok)throw 0;
-    const d=await r.json();offset=Date.now()-d.now;window.fionaLog=d.log;
+    const d=await r.json();offset=Date.now()-d.now;window.fionaLog=d.log;window.fionaPills=d.tabletten;pill.disabled=false;renderPill();
     const changed=!loaded||d.out!==state.out;
     state={out:d.out,since:d.since+offset};loaded=true;btn.disabled=false;
     document.getElementById('offline').hidden=true;

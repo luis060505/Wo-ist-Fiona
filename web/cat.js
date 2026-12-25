@@ -282,7 +282,7 @@ function reset(){
   camSnap=true;
 }
 window.addEventListener('fiona',reset);
-let crouch=0,runAmt=0,lead=0,camSnap=true,orbit=.45,userYaw=0,pitch=.23,zoom=1,idle=99;
+let crouch=0,runAmt=0,lead=0,camSnap=true,orbit=.45,userYaw=0,pitch=.23,zoom=1.2,idle=99;
 const touches=new Map();let pinch=0;
 canvas.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);pinch=0;idle=0});
 canvas.addEventListener('pointermove',e=>{

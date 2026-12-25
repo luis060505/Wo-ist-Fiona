@@ -50,6 +50,9 @@ function update(){
   $('chart').innerHTML=days.map(({d,v})=>{
     const label=v<=0?'':v<1?'<1':v<60?Math.round(v):(v/60).toFixed(1).replace('.',',')+'h';
     return '<div class="col"><b>'+label+'</b><i style="height:'+(v/max*80)+'px"></i><span>'+d.toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)+'</span></div>'}).join('');
+  $('pills').innerHTML=[6,5,4,3,2,1,0].map(i=>{
+    const given=(window.fionaPills||[]).some(t=>t>=+dayStart(i)&&t<+dayStart(i-1));
+    return '<span>'+dayStart(i).toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)+'<b>'+(given?'✅':'–')+'</b></span>'}).join('');
   $('trips').innerHTML=done.slice(-5).reverse().map(([a,b])=>'<li><span>'+stamp(a).slice(0,-3)+'</span><b>'+dur((b-a)/1000)+'</b></li>').join('')||'<li><span>Noch kein Ausflug beendet</span></li>';
 }
 $('level').onclick=()=>{$('sheet').hidden=false;$('csvText').hidden=true;$('copy').textContent='📋 CSV kopieren';update()};

@@ -28,7 +28,30 @@ def antwort_status():
         log = (DATEN / "ausfluege.csv").read_text()
     except OSError:
         log = ""
-    return {**lies_status(), "now": jetzt(), "log": log}
+    return {**lies_status(), "now": jetzt(), "log": log, "tabletten": lies_tabletten()}
+
+
+def lies_tabletten():
+    try:
+        return [int(z) for z in (DATEN / "tabletten.csv").read_text().split()]
+    except (OSError, ValueError):
+        return []
+
+
+def tablette(gegeben, tagesbeginn):
+    """Höchstens ein Eintrag pro Tag, auch wenn zwei gleichzeitig tippen. Den Tag bestimmt das Handy."""
+    with sperre:
+        alle = lies_tabletten()
+        heute = [t for t in alle if t >= tagesbeginn]
+        if gegeben and not heute:
+            alle.append(jetzt())
+        elif not gegeben and heute:
+            alle = [t for t in alle if t < tagesbeginn]
+        else:
+            return
+        tmp = DATEN / "tabletten.tmp"
+        tmp.write_text("".join(f"{t}\n" for t in alle))
+        tmp.replace(DATEN / "tabletten.csv")
 
 
 def setze_status(draussen):
@@ -104,6 +127,11 @@ class Anfrage(BaseHTTPRequestHandler):
             return self.sende(401)
         if self.path == "/api/status" and isinstance(daten.get("out"), bool):
             setze_status(daten["out"])
+            return self.sende(200, json.dumps(antwort_status()).encode())
+        gegeben, beginn = daten.get("gegeben"), daten.get("tagesbeginn")
+        # Nur der heutige Tag (mit Spielraum für die Zeitumstellung) ist änderbar.
+        if self.path == "/api/tablette" and isinstance(gegeben, bool) and type(beginn) is int and 0 <= jetzt() - beginn < 26 * 3600_000:
+            tablette(gegeben, beginn)
             return self.sende(200, json.dumps(antwort_status()).encode())
         self.sende(400)
 
