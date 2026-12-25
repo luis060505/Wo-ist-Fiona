@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - fiona-data:/data
+    environment:
+      FIONA_PASSWORT: ${FIONA_PASSWORT:?Passwort fehlt, bitte start.sh benutzen}
+    networks:
+      proxy:
+        aliases:
+          - fiona
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 40
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  fiona-data:
+
+networks:
+  proxy:
+    external: true

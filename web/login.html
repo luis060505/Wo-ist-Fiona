@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wo ist Fiona?</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:-apple-system,sans-serif;background:radial-gradient(#f6d9b8,#c98d74 45%,#4a3040);color:#fff}
+form{width:min(85vw,340px);display:grid;gap:14px;text-align:center}input,button{font:inherit;font-size:19px;padding:18px;border:0;border-radius:20px;text-align:center}
+button{background:#fff;color:#33203a;font-weight:800}</style></head><body>
+<form><h1>🐾 Wo ist Fiona?</h1><input id="pw" type="password" placeholder="Familien-Passwort" aria-label="Familien-Passwort" autocomplete="current-password" required><button>Rein</button><div id="info" role="alert"></div></form>
+<script>
+document.querySelector('form').onsubmit=async e=>{e.preventDefault();
+  try{const r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passwort:document.getElementById('pw').value})});
+    if(r.ok)location.replace('./');else document.getElementById('info').textContent='Falsches Passwort'}
+  catch(x){document.getElementById('info').textContent='Keine Verbindung'}};
+</script></body></html>
