@@ -57,6 +57,7 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #offline{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 206px);transform:translateX(-50%);white-space:nowrap;background:#b3261e;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:700}
 #offline[hidden]{display:none}
+#pill small{display:block;font-size:12px;font-weight:600;opacity:.7}
 #pill{min-height:56px;font-size:17px;border-radius:20px;margin-bottom:10px;background:rgba(255,255,255,.82);color:#33203a}
 .out #pill{color:#33203a}#pill.done,.out #pill.done{background:#2f9e5f;color:#fff}
 @media (max-height:720px){#hint{display:none}}
@@ -82,7 +83,7 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
       <div>Im Schnitt<b id="sAvg"></b></div><div>Längster<b id="sLong"></b></div>
     </div>
     <h3>Letzte 7 Tage <small>(Minuten)</small></h3><div id="chart"></div>
-    <h3>💊 Tablette, letzte 7 Tage</h3><div id="pills"></div>
+    <h3>💊 Tablette, letzte 7 Tage</h3><div id="pills"></div><ul id="pillList"></ul>
     <h3>Letzte Ausflüge</h3><ul id="trips"></ul>
     <button id="download" type="button">⬇️ CSV herunterladen</button>
     <button id="copy" type="button">📋 CSV kopieren</button><textarea id="csvText" readonly hidden aria-label="CSV-Daten"></textarea>
@@ -118,7 +119,10 @@ function renderPill(){
   if(undoTimer)return;
   const t=heute();pill.classList.toggle('done',!!t);
   pill.textContent=t?'✅ Tablette heute um '+new Date(t+offset).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'💊 Tablette gegeben';
+  const last=(window.fionaPills||[]).at(-1);
+  if(!t&&last){const s=document.createElement('small');s.textContent='zuletzt '+wann(last+offset);pill.append(s)}
 }
+const wann=ms=>new Date(ms).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr';
 // Schon gegeben: erst ein zweites Tippen nimmt den Eintrag zurück
 pill.onclick=async()=>{
   const given=!!heute();
