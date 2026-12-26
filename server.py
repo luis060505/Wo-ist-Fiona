@@ -32,7 +32,15 @@ def antwort_status():
         log = (DATEN / "ausfluege.csv").read_text()
     except OSError:
         log = ""
-    return {**lies_status(), "now": jetzt(), "log": log, "tabletten": lies_tabletten(), "gesundheit": lies_gesundheit()}
+    return {**lies_status(), "now": jetzt(), "log": log, "tabletten": lies_tabletten(), "gesundheit": lies_gesundheit(), "foto": foto_stand()}
+
+
+def foto_stand():
+    """Ändert sich mit jedem neuen Foto, 0 heißt: keins."""
+    try:
+        return (DATEN / "foto.jpg").stat().st_mtime_ns // 1_000_000
+    except OSError:
+        return 0
 
 
 def lies_tabletten():
@@ -106,6 +114,9 @@ def setze_gesundheit(d):
                 g["termine"][name] = wert
             else:
                 g["termine"].pop(name, None)
+        elif aktion == "gewicht_loeschen":
+            if g["gewicht"].pop(d.get("tag"), None) is None:
+                return False
         else:
             tag = als_tag(d.get("tag"))
             if not tag or abs((tag - heute).days) > 1:  # nur "heute" aus Sicht des Handys
@@ -113,9 +124,15 @@ def setze_gesundheit(d):
             eintrag = g["tage"].setdefault(d["tag"], {"check": None, "zeichen": []})
             if aktion == "allesgut":
                 eintrag["check"] = dict.fromkeys(CHECKS, 0)
-            elif aktion == "check" and d.get("feld") in CHECKS and type(d.get("wert")) is int and 0 <= d["wert"] <= 2:
-                eintrag["check"] = eintrag["check"] or dict.fromkeys(CHECKS, 0)
-                eintrag["check"][d["feld"]] = d["wert"]
+            elif aktion == "check_leeren":
+                eintrag["check"] = None
+            elif aktion == "check" and d.get("feld") in CHECKS and (d.get("wert") is None or type(d["wert"]) is int and 0 <= d["wert"] <= 2):
+                werte = dict(eintrag["check"] or {})
+                if d["wert"] is None:  # zweites Tippen: Eintrag entfernen
+                    werte.pop(d["feld"], None)
+                else:
+                    werte[d["feld"]] = d["wert"]
+                eintrag["check"] = werte or None
             elif aktion == "zeichen" and d.get("name") in ZEICHEN and isinstance(d.get("an"), bool):
                 rest = [z for z in eintrag["zeichen"] if z != d["name"]]
                 eintrag["zeichen"] = rest + [d["name"]] if d["an"] else rest
@@ -151,6 +168,8 @@ class Anfrage(BaseHTTPRequestHandler):
         pfad = self.path.split("?")[0]
         if pfad == "/":
             pfad = "/index.html"
+        if pfad == "/foto.jpg" and foto_stand():
+            return self.sende(200, (DATEN / "foto.jpg").read_bytes(), "image/jpeg")
         if pfad == "/api/status":
             return self.sende(200, json.dumps(antwort_status()).encode())
         datei = WEB / pfad.lstrip("/")
@@ -158,7 +177,32 @@ class Anfrage(BaseHTTPRequestHandler):
             return self.sende(404)
         self.sende(200, datei.read_bytes(), TYPEN.get(datei.suffix, "application/octet-stream"))
 
+    def nimm_foto(self):
+        # "image/jpeg" kann eine fremde Seite nicht ohne Erlaubnis senden.
+        try:
+            laenge = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            return self.sende(400)
+        if not 0 < laenge <= 600_000:
+            return self.sende(413)
+        bild = self.rfile.read(laenge)
+        if not bild.startswith(b"\xff\xd8\xff"):
+            return self.sende(415)
+        with sperre:
+            (DATEN / "foto.tmp").write_bytes(bild)
+            (DATEN / "foto.tmp").replace(DATEN / "foto.jpg")
+        self.sende(200, json.dumps(antwort_status()).encode())
+
+    def do_DELETE(self):
+        if self.path != "/api/foto":
+            return self.sende(404)
+        with sperre:
+            (DATEN / "foto.jpg").unlink(missing_ok=True)
+        self.sende(200, json.dumps(antwort_status()).encode())
+
     def do_POST(self):
+        if self.path == "/api/foto" and self.headers.get("Content-Type") == "image/jpeg":
+            return self.nimm_foto()
         # Nur JSON: fremde Seiten können so nichts auslösen.
         if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self.sende(415)
