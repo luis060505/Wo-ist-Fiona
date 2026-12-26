@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Wo ist Fiona?</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2b1f2b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiona"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2b1f2b">
 <meta name="claude:search" content="Handy-App, die zeigt, ob die Katze Fiona zuhause oder draußen ist. Eine animierte 3D-Katze sitzt, läuft und putzt sich, und ein großer Knopf wechselt den Status. Katzen-Tracker.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -61,6 +62,9 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
 #pill{min-height:56px;font-size:17px;border-radius:20px;margin-bottom:10px;background:rgba(255,255,255,.82);color:#33203a}
 .out #pill{color:#33203a}#pill.done,.out #pill.done{background:#2f9e5f;color:#fff}
 @media (max-height:720px){#hint{display:none}}
+#install{position:absolute;z-index:4;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 186px);display:flex;gap:10px;align-items:center;background:#fff;color:#33203a;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#install[hidden]{display:none}
+#install button{width:44px;min-height:44px;flex:none;border-radius:14px;font-size:18px;box-shadow:none;background:#f3e7dd;color:#33203a}
 #err{position:absolute;top:45%;width:100%;text-align:center;padding:0 24px}
 </style>
 </head>
@@ -73,7 +77,8 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
     <div id="status" role="status"><span id="dot"></span><span><span id="label">Zuhause</span><span id="since"></span></span></div>
     <button id="level" type="button" aria-label="Statistik öffnen"><span class="row"><span id="lv">⭐ Level 1</span><span id="lvLeft"></span></span><span class="track"><i id="lvBar"></i></span></button>
   </header>
-  <div id="err"></div><div id="offline" role="alert" hidden>Keine Verbindung zum Server</div><div id="bubble" aria-live="polite"></div><div id="hint">↔ Wischen zum Drehen</div>
+  <div id="err"></div>
+  <div id="install" hidden><span>📲 <b>Als App aufs iPhone:</b> unten in Safari auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>.</span><button id="installClose" type="button" aria-label="Hinweis schließen">✕</button></div><div id="offline" role="alert" hidden>Keine Verbindung zum Server</div><div id="bubble" aria-live="polite"></div><div id="hint">↔ Wischen zum Drehen</div>
   <footer><button id="pill" type="button" disabled>💊 Tablette gegeben</button><button id="btn" type="button">🌿 Nach draußen gegangen</button></footer>
   <div id="toast" role="status"></div>
   <div id="sheet" hidden><div class="panel" role="dialog" aria-label="Statistik">
@@ -151,6 +156,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(!document.hidden)sync()},5000);
 setInterval(tick,5000);render();btn.disabled=true;sync();
 window.getState=()=>state;
+</script>
+<script>
+// Installations-Hinweis: nur im Browser auf iPhone/iPad, nicht in der installierten App
+(()=>{
+const box=document.getElementById('install');
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let weg=false;try{weg=localStorage.getItem('fiona-hinweis')==='weg'}catch(e){}
+box.hidden=!ios||installed||weg;
+document.getElementById('installClose').onclick=()=>{box.hidden=true;try{localStorage.setItem('fiona-hinweis','weg')}catch(e){}};
+})();
 </script>
 <script src="stats.js"></script>
 <script type="module" src="cat.js"></script>

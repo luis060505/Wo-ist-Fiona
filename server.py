@@ -8,7 +8,7 @@ DATEN = Path(os.environ.get("FIONA_DATEN", "daten"))
 PASSWORT = os.environ.get("FIONA_PASSWORT", "")
 TOKEN = hmac.new(PASSWORT.encode(), b"fiona", hashlib.sha256).hexdigest()
 TYPEN = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png"}
-OFFEN = {"/login.html", "/manifest.webmanifest", "/icon.png"}
+OFFEN = {"/login.html", "/manifest.webmanifest", "/icon.png", "/apple-touch-icon.png"}
 sperre, login_sperre = threading.Lock(), threading.Lock()
 
 
