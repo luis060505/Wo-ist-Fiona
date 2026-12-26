@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Fionas Gesundheit</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiona">
+<style>
+/* Layout: Ampel oben als Zusammenfassung, darunter drei Reiter in einer Spalte */
+:root{--bg:#f6f1f4;--card:#fff;--ink:#2e2033;--soft:#776879;--line:#e7dde6;--accent:#8a4fa0;--good:#1f8a5b;--warn:#a96a00;--bad:#c0362c;--goodbg:#e3f4ea;--warnbg:#fff0cf;--badbg:#fde4e1;--font:ui-rounded,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b131f;--card:#271d2c;--ink:#f3ecf4;--soft:#b7a7ba;--line:#3b2e41;--accent:#d095e6;--good:#62d29d;--warn:#ffc65c;--bad:#ff8a80;--goodbg:#173326;--warnbg:#3b2d0e;--badbg:#431d1b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b131f;--card:#271d2c;--ink:#f3ecf4;--soft:#b7a7ba;--line:#3b2e41;--accent:#d095e6;--good:#62d29d;--warn:#ffc65c;--bad:#ff8a80;--goodbg:#173326;--warnbg:#3b2d0e;--badbg:#431d1b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--font);-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;font-weight:900;line-height:1.15}h2{font-size:16px;font-weight:800;margin-bottom:10px}
+.sub{color:var(--soft);font-size:13px}
+.card{background:var(--card);border-radius:20px;padding:16px}
+#ampel{border-radius:22px;padding:16px 18px;background:var(--line)}
+#ampel.g{background:var(--goodbg)}#ampel.y{background:var(--warnbg)}#ampel.r{background:var(--badbg)}
+#ampel b{display:block;font-size:20px;font-weight:900}
+.g b{color:var(--good)}.y b{color:var(--warn)}.r b{color:var(--bad)}
+#ampel ul{margin:6px 0 0 18px;font-size:14px}
+nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:16px}
+button{font:inherit;font-weight:800;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:14px;min-height:44px;padding:8px 10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav button{flex:1;border:0}nav button[aria-selected="true"]{background:var(--accent);color:var(--card)}
+section{display:flex;flex-direction:column;gap:14px}section[hidden]{display:none}
+.big{width:100%;min-height:58px;font-size:17px;background:var(--accent);border-color:var(--accent);color:var(--card);border-radius:18px}
+.row{display:grid;grid-template-columns:76px 1fr 1fr 1fr;gap:6px;align-items:center;margin-top:8px}
+.row span{font-weight:800;font-size:14px}
+.row button{font-size:13px;padding:6px 2px}
+button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px}
+.chips button.not{border-color:var(--bad);color:var(--bad)}
+ul.list{list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list li:last-child{border:0}.list small{display:block;color:var(--soft)}
+.pill{white-space:nowrap;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--goodbg);color:var(--good)}
+.pill.y{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--bad)}
+.weigh{display:flex;gap:8px;margin-top:12px}
+input{font:inherit;font-size:16px;min-width:0;flex:1;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 12px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--soft);font:700 11px var(--font)}
+pre{white-space:pre-wrap;font:500 13px/1.5 var(--font);background:var(--bg);border-radius:14px;padding:12px;margin:10px 0}
+.note{font-size:13px;color:var(--soft);text-align:center}
+#offline{background:var(--badbg);color:var(--bad);border-radius:14px;padding:10px 14px;font-weight:800}#offline[hidden]{display:none}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:800;text-decoration:none}
+main{padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.list input{flex:none;width:165px;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+  <header><a class="back" href="./">‹ Zurück zu Fiona</a><h1>Fionas Gesundheit</h1></header>
+  <div id="offline" role="alert" hidden>Keine Verbindung. Änderungen werden gerade nicht gespeichert.</div>
+  <div id="ampel" role="status"></div>
+  <nav role="tablist">
+    <button role="tab" id="t-heute" aria-selected="true">Heute</button>
+    <button role="tab" id="t-verlauf" aria-selected="false">Verlauf</button>
+    <button role="tab" id="t-vorsorge" aria-selected="false">Vorsorge</button>
+  </nav>
+
+  <section id="heute">
+    <div class="card">
+      <h2>Tages-Check</h2>
+      <button class="big" id="allgood">Alles wie immer</button>
+      <p class="sub" style="margin-top:12px">Oder antippen, was anders ist:</p>
+      <div id="checks"></div>
+    </div>
+    <div class="card"><h2>Tablette</h2><button class="big" id="pill"></button></div>
+    <div class="card">
+      <h2>Ist etwas aufgefallen?</h2>
+      <div class="chips" id="chips"></div>
+      <p class="sub" style="margin-top:10px">Rot umrandet heißt: sofort beim Tierarzt anrufen. Nochmal antippen nimmt den Eintrag zurück. Gilt für heute.</p>
+    </div>
+  </section>
+
+  <section id="verlauf" hidden>
+    <div class="card">
+      <h2>Gewicht</h2>
+      <p id="trend" class="sub"></p>
+      <div id="chart"></div>
+      <div class="weigh"><input id="kg" inputmode="decimal" placeholder="z. B. 4,2 kg" aria-label="Neues Gewicht in Kilogramm"><button id="save">Speichern</button></div>
+      <p class="sub" id="kgerr" role="alert"></p>
+    </div>
+    <div class="card"><h2>Die letzten 7 Tage</h2><ul class="list" id="history"></ul></div>
+  </section>
+
+  <section id="vorsorge" hidden>
+    <div class="card"><h2>Termine</h2><ul class="list" id="dates"></ul><p class="sub" style="margin-top:8px">Tragt das nächste Datum laut Impfpass oder Tierarzt ein.</p></div>
+    <div class="card"><h2>Für den Tierarzt</h2><p class="sub">Alles Wichtige auf einen Blick, zum Zeigen oder Kopieren.</p><pre id="report"></pre><button id="copy">Bericht kopieren</button></div>
+  </section>
+
+  <p class="note">Die Ampel ersetzt keinen Tierarzt. Wirkt Fiona krank, ruft an, auch wenn hier alles grün ist.</p>
+</main>
+<script src="ampel.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let S=null,pills=[],tab='heute',raw='',undoTimer=0;
+const short=s=>alsDatum(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+const kgf=v=>v.toFixed(2).replace('.',',');
+const clock=ms=>new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const dayStart=back=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-back);return +d};
+const pillOn=back=>pills.find(t=>t>=dayStart(back)&&t<dayStart(back-1));
+const auffaellig=e=>[...(e?.zeichen||[]),...CHECKS.filter(([k])=>e?.check?.[k]).map(([k,l,o])=>l+' '+o[e.check[k]].toLowerCase())];
+
+async function api(path,body){
+  try{
+    const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+    if(!r.ok)throw 0;
+    const d=await r.json();$('offline').hidden=true;
+    const neu=JSON.stringify([d.gesundheit,d.tabletten,iso()]);
+    // beim Tippen in ein Feld nicht neu zeichnen
+    if(body||(neu!==raw&&document.activeElement?.tagName!=='INPUT')){raw=neu;S=d.gesundheit;pills=d.tabletten;render()}
+    return true;
+  }catch(e){$('offline').hidden=false;return false}
+}
+const aendern=o=>api('api/gesundheit',{tag:iso(),...o});
+
+function report(){
+  const w=Object.entries(S.gewicht).sort().at(-1),lines=['Fiona, Stand '+short(iso()),'Gewicht: '+(w?kgf(w[1])+' kg am '+short(w[0]):'noch nicht eingetragen'),'','Auffälligkeiten der letzten 30 Tage:'];
+  let n=0;
+  for(let i=0;i<30;i++){const items=auffaellig(S.tage[iso(i)]);if(items.length){lines.push('• '+short(iso(i))+': '+items.join(', '));n++}}
+  if(!n)lines.push('keine eingetragen');
+  lines.push('','Tablette in den letzten 7 Tagen: an '+[0,1,2,3,4,5,6].filter(pillOn).length+' Tagen');
+  return lines.join('\n');
+}
+
+function render(){
+  const [c,title,why]=ampel(S),t=S.tage[iso()]||{check:null,zeichen:[]};
+  $('ampel').className=c;$('ampel').innerHTML='<b>'+title+'</b><ul>'+why.map(w=>'<li>'+w+'</li>').join('')+'</ul>';
+  for(const id of['heute','verlauf','vorsorge']){$(id).hidden=tab!==id;$('t-'+id).setAttribute('aria-selected',tab===id)}
+  const allOk=t.check&&Object.values(t.check).every(v=>!v);
+  $('allgood').textContent=allOk?'✓ Heute alles wie immer':'Alles wie immer';
+  $('checks').innerHTML=CHECKS.map(([k,l,o])=>'<div class="row"><span>'+l+'</span>'+o.map((x,i)=>'<button data-k="'+k+'" data-v="'+i+'" aria-pressed="'+(t.check?.[k]===i)+'">'+x+'</button>').join('')+'</div>').join('');
+  if(!undoTimer)$('pill').textContent=pillOn(0)?'✓ Heute um '+clock(pillOn(0))+' Uhr gegeben':'Tablette gegeben';
+  $('chips').innerHTML=SIGNS.map(([n,u])=>'<button data-s="'+n+'" class="'+(u?'not':'')+'" aria-pressed="'+t.zeichen.includes(n)+'">'+n+'</button>').join('');
+
+  const w=Object.entries(S.gewicht).sort().slice(-6);
+  if(w.length){
+    const vals=w.map(x=>x[1]),lo=Math.min(...vals)-.15,hi=Math.max(...vals)+.15;
+    const X=i=>w.length<2?180:24+i*(312/(w.length-1)),Y=v=>110-(v-lo)/(hi-lo)*90;
+    $('chart').innerHTML='<svg viewBox="0 0 360 140" role="img" aria-label="Gewichtsverlauf"><polyline points="'+w.map((x,i)=>X(i)+','+Y(x[1])).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>'+
+      w.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(x[1])+'" r="'+(i===w.length-1?6:3.5)+'" fill="var(--accent)"/><text x="'+X(i)+'" y="'+(Y(x[1])-11)+'" text-anchor="middle">'+kgf(x[1])+'</text><text x="'+X(i)+'" y="136" text-anchor="middle">'+alsDatum(x[0]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'</text>').join('')+'</svg>';
+  }else $('chart').innerHTML='';
+  const d=change30(S);
+  $('trend').textContent=(d===null?(w.length?'Ab dem zweiten Wert seht ihr die Veränderung.':'Noch kein Gewicht eingetragen.'):(d>0?'+':d<0?'−':'±')+Math.abs(d).toFixed(1).replace('.',',')+' % in etwa einem Monat.')+' Ab 5 % wird die Ampel gelb. Am besten einmal pro Woche wiegen.';
+
+  $('history').innerHTML=[0,1,2,3,4,5,6].map(i=>{const e=S.tage[iso(i)],odd=auffaellig(e),p=pillOn(i);
+    return '<li><div>'+(i?short(iso(i)):'Heute')+'<small>'+(odd.join(', ')||(e?.check?'Alles wie immer':'Kein Check'))+' · '+(p?'Tablette '+clock(p)+' Uhr':'keine Tablette')+'</small></div><span class="pill '+(odd.length||!e?.check?'y':'')+'">'+(odd.length?'auffällig':e?.check?'gut':'offen')+'</span></li>'}).join('');
+
+  $('dates').innerHTML=TERMINE.map((n,i)=>{const v=S.termine[n],left=v?Math.round((alsDatum(v)-alsDatum(iso()))/864e5):null;
+    const badge=v?'<span class="pill '+(left<0?'r':left<=7?'y':'')+'">'+(left<0?'überfällig':left===0?'heute':'in '+left+(left===1?' Tag':' Tagen'))+'</span>':'<small>noch offen</small>';
+    return '<li><div>'+n+'<br>'+badge+'</div><input type="date" id="d'+i+'" data-t="'+n+'" value="'+(v||'')+'" aria-label="Nächster Termin: '+n+'"></li>'}).join('');
+  $('report').textContent=report();
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!S)return;
+  const t=S.tage[iso()]||{zeichen:[]};
+  if(b.id.startsWith('t-')){tab=b.id.slice(2);render()}
+  else if(b.id==='allgood')aendern({aktion:'allesgut'});
+  else if(b.dataset.k)aendern({aktion:'check',feld:b.dataset.k,wert:+b.dataset.v});
+  else if(b.dataset.s)aendern({aktion:'zeichen',name:b.dataset.s,an:!t.zeichen.includes(b.dataset.s)});
+  else if(b.id==='pill'){
+    const given=!!pillOn(0);
+    if(given&&!undoTimer){b.textContent='Schon gegeben! Nochmal tippen = zurücknehmen';undoTimer=setTimeout(()=>{undoTimer=0;render()},3000);return}
+    clearTimeout(undoTimer);undoTimer=0;api('api/tablette',{gegeben:!given,tagesbeginn:dayStart(0)});
+  }
+  else if(b.id==='save'){
+    const v=Number($('kg').value.replace(',','.').replace(/[^0-9.]/g,''));
+    if(!(v>=1&&v<=12)){$('kgerr').textContent='Bitte ein Gewicht zwischen 1 und 12 kg eingeben.';return}
+    $('kgerr').textContent='';if(await aendern({aktion:'gewicht',kg:v}))$('kg').value='';
+  }
+  else if(b.id==='copy')navigator.clipboard.writeText(report()).then(()=>b.textContent='✓ Kopiert',()=>b.textContent='Bitte den Text oben markieren und kopieren');
+});
+document.addEventListener('change',e=>{if(e.target.dataset.t)api('api/gesundheit',{aktion:'termin',name:e.target.dataset.t,datum:e.target.value})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)api('api/status')});
+setInterval(()=>{if(!document.hidden)api('api/status')},5000);
+api('api/status');
+</script>
+</body>
+</html>

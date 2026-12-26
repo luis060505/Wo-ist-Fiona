@@ -5,8 +5,6 @@ services:
     restart: unless-stopped
     volumes:
       - fiona-data:/data
-    environment:
-      FIONA_PASSWORT: ${FIONA_PASSWORT:?Passwort fehlt, bitte start.sh benutzen}
     networks:
       proxy:
         aliases:

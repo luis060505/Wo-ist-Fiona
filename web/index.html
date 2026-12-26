@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Wo ist Fiona?</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fiona"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2b1f2b">
@@ -65,6 +66,10 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
 #install{position:absolute;z-index:4;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 186px);display:flex;gap:10px;align-items:center;background:#fff;color:#33203a;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #install[hidden]{display:none}
 #install button{width:44px;min-height:44px;flex:none;border-radius:14px;font-size:18px;box-shadow:none;background:#f3e7dd;color:#33203a}
+#bar{display:flex;justify-content:center;align-items:stretch;gap:8px;margin-top:8px}
+#bar #level{margin:0;width:235px}
+#heart{display:grid;place-items:center;width:58px;border-radius:18px;background:rgba(20,14,24,.45);font-size:24px;text-decoration:none;pointer-events:auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#heart.g{background:#1f8a5b}#heart.y{background:#a96a00}#heart.r{background:#c0362c}
 #err{position:absolute;top:45%;width:100%;text-align:center;padding:0 24px}
 </style>
 </head>
@@ -75,7 +80,7 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
   <header>
     <h1>Wo ist Fiona?</h1>
     <div id="status" role="status"><span id="dot"></span><span><span id="label">Zuhause</span><span id="since"></span></span></div>
-    <button id="level" type="button" aria-label="Statistik öffnen"><span class="row"><span id="lv">⭐ Level 1</span><span id="lvLeft"></span></span><span class="track"><i id="lvBar"></i></span></button>
+    <div id="bar"><button id="level" type="button" aria-label="Statistik öffnen"><span class="row"><span id="lv">⭐ Level 1</span><span id="lvLeft"></span></span><span class="track"><i id="lvBar"></i></span></button><a id="heart" href="gesundheit.html" aria-label="Gesundheit öffnen">❤️</a></div>
   </header>
   <div id="err"></div>
   <div id="install" hidden><span>📲 <b>Als App aufs iPhone:</b> unten in Safari auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>.</span><button id="installClose" type="button" aria-label="Hinweis schließen">✕</button></div><div id="offline" role="alert" hidden>Keine Verbindung zum Server</div><div id="bubble" aria-live="polite"></div><div id="hint">↔ Wischen zum Drehen</div>
@@ -95,6 +100,7 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
     <button id="close" type="button">Schließen</button>
   </div></div>
 </div>
+<script src="ampel.js"></script>
 <script>
 // Status: läuft auch ohne 3D
 const app=document.getElementById('app');
@@ -116,6 +122,10 @@ function tick(){
 }
 // Gemeinsamer Stand vom Server
 const btn=document.getElementById('btn');
+const herz=d=>{
+  const [farbe,titel]=ampel(d.gesundheit),a=document.getElementById('heart');
+  a.className=farbe;a.setAttribute('aria-label','Gesundheit: '+titel);
+};
 const pill=document.getElementById('pill');
 let undoTimer=0;
 const tagesbeginn=()=>new Date().setHours(0,0,0,0);
@@ -139,9 +149,8 @@ pill.onclick=async()=>{
 async function sync(body,url='api/status'){
   try{
     const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
-    if(r.status===401){location.replace('login.html');return}
     if(!r.ok)throw 0;
-    const d=await r.json();offset=Date.now()-d.now;window.fionaLog=d.log;window.fionaPills=d.tabletten;pill.disabled=false;renderPill();
+    const d=await r.json();offset=Date.now()-d.now;window.fionaLog=d.log;window.fionaPills=d.tabletten;herz(d);pill.disabled=false;renderPill();
     const changed=!loaded||d.out!==state.out;
     state={out:d.out,since:d.since+offset};loaded=true;btn.disabled=false;
     document.getElementById('offline').hidden=true;
