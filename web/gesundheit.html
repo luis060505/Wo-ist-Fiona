@@ -8,70 +8,82 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiona">
 <style>
-/* Layout: Ampel oben als Zusammenfassung, darunter drei Reiter in einer Spalte */
-:root{--bg:#f6f1f4;--card:#fff;--ink:#2e2033;--soft:#776879;--line:#e7dde6;--accent:#8a4fa0;--good:#1f8a5b;--warn:#a96a00;--bad:#c0362c;--goodbg:#e3f4ea;--warnbg:#fff0cf;--badbg:#fde4e1;--font:ui-rounded,system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b131f;--card:#271d2c;--ink:#f3ecf4;--soft:#b7a7ba;--line:#3b2e41;--accent:#d095e6;--good:#62d29d;--warn:#ffc65c;--bad:#ff8a80;--goodbg:#173326;--warnbg:#3b2d0e;--badbg:#431d1b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1b131f;--card:#271d2c;--ink:#f3ecf4;--soft:#b7a7ba;--line:#3b2e41;--accent:#d095e6;--good:#62d29d;--warn:#ffc65c;--bad:#ff8a80;--goodbg:#173326;--warnbg:#3b2d0e;--badbg:#431d1b;color-scheme:dark}
+:root{--bg:#fdf3ea;--card:#fff;--ink:#3a2440;--soft:#80687f;--line:#f0e0d8;--tint:#fbeee6;--accent:#a34f86;--good:#1d7f53;--warn:#96600a;--bad:#b92f26;--goodbg:#dcf3e5;--warnbg:#ffedc2;--badbg:#ffdeda;--top:linear-gradient(160deg,#f8dcbc,#e7a996);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1621;--card:#2c2130;--ink:#f8eef6;--soft:#c2adc0;--line:#43334a;--tint:#382a3d;--accent:#eaa0cd;--good:#6fdaa6;--warn:#ffc966;--bad:#ff968c;--goodbg:#1b3a2b;--warnbg:#423212;--badbg:#4d211e;--top:linear-gradient(160deg,#5a3550,#3c2440);color-scheme:dark}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--font);-webkit-tap-highlight-color:transparent}
-main{max-width:460px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
-h1{font-size:26px;font-weight:900;line-height:1.15}h2{font-size:16px;font-weight:800;margin-bottom:10px}
-.sub{color:var(--soft);font-size:13px}
-.card{background:var(--card);border-radius:20px;padding:16px}
-#ampel{border-radius:22px;padding:16px 18px;background:var(--line)}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 ui-rounded,-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--top);border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top) + 10px) 18px 58px;text-align:center}
+header>*{max-width:430px;margin-left:auto;margin-right:auto}
+.back{display:flex;align-items:center;min-height:44px;color:var(--ink);font-weight:800;text-decoration:none}
+header img{width:92px;height:92px;border-radius:50%;border:4px solid var(--card);display:block;box-shadow:0 8px 20px rgba(60,20,50,.25)}
+h1{font-size:25px;font-weight:900;margin-top:8px}
+main{max-width:460px;margin:-42px auto 0;padding:0 14px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;gap:14px}
+h2{font-size:18px;font-weight:900;margin-bottom:10px}
+.sub{color:var(--soft);font-size:14px}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 4px 16px rgba(80,35,60,.07)}
+#ampel{display:flex;gap:14px;align-items:center;border-radius:26px;padding:16px 18px;background:var(--card);box-shadow:0 8px 24px rgba(80,35,60,.16)}
 #ampel.g{background:var(--goodbg)}#ampel.y{background:var(--warnbg)}#ampel.r{background:var(--badbg)}
-#ampel b{display:block;font-size:20px;font-weight:900}
+#ampel .face{font-size:46px;line-height:1}
+#ampel b{display:block;font-size:19px;font-weight:900;line-height:1.25}
 .g b{color:var(--good)}.y b{color:var(--warn)}.r b{color:var(--bad)}
-#ampel ul{margin:6px 0 0 18px;font-size:14px}
-nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:16px}
-button{font:inherit;font-weight:800;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:14px;min-height:44px;padding:8px 10px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-nav button{flex:1;border:0}nav button[aria-selected="true"]{background:var(--accent);color:var(--card)}
+#ampel ul{list-style:none;font-size:14px;margin-top:2px}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--tint);border:2px solid transparent;border-radius:18px;min-height:48px;padding:8px 10px;cursor:pointer;touch-action:manipulation;transition:transform .1s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:24px;box-shadow:0 4px 16px rgba(80,35,60,.07)}
+nav button{flex:1;background:none;font-size:13px;min-height:56px}nav button span{display:block;font-size:22px;line-height:1.2}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--card)}
 section{display:flex;flex-direction:column;gap:14px}section[hidden]{display:none}
-.big{width:100%;min-height:58px;font-size:17px;background:var(--accent);border-color:var(--accent);color:var(--card);border-radius:18px}
-.row{display:grid;grid-template-columns:76px 1fr 1fr 1fr;gap:6px;align-items:center;margin-top:8px}
-.row span{font-weight:800;font-size:14px}
-.row button{font-size:13px;padding:6px 2px}
-button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--card)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px}
-.chips button.not{border-color:var(--bad);color:var(--bad)}
+.big{width:100%;min-height:62px;font-size:18px;background:var(--accent);color:var(--card);border-radius:22px}
+.row{margin-top:14px}.row>span{display:block;font-weight:900;margin-bottom:6px}
+.row>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row button{font-size:14px;padding:6px 4px;line-height:1.2}
+button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:15px;padding:8px 14px;border-radius:99px}
+.chips button.not{border-color:var(--bad)}
 ul.list{list-style:none}
-.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.list li:last-child{border:0}.list small{display:block;color:var(--soft)}
-.pill{white-space:nowrap;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--goodbg);color:var(--good)}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:2px solid var(--line);font-size:15px}
+.list li:last-child{border:0}.list small{display:block;color:var(--soft);font-size:13px}
+.pill{display:inline-block;white-space:nowrap;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800;background:var(--goodbg);color:var(--good)}
 .pill.y{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--bad)}
+.when{display:flex;gap:6px;align-items:center;flex:none}
+.date{position:relative;display:grid;place-items:center;min-width:128px;min-height:48px;padding:0 12px;border-radius:18px;background:var(--tint);font-weight:800;font-size:14px}
+.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.date:focus-within{outline:3px solid var(--accent)}
+.reset{width:48px;padding:0}.reset[hidden]{display:none}
 .weigh{display:flex;gap:8px;margin-top:12px}
-input{font:inherit;font-size:16px;min-width:0;flex:1;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 12px}
-svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--soft);font:700 11px var(--font)}
-pre{white-space:pre-wrap;font:500 13px/1.5 var(--font);background:var(--bg);border-radius:14px;padding:12px;margin:10px 0}
-.note{font-size:13px;color:var(--soft);text-align:center}
-#offline{background:var(--badbg);color:var(--bad);border-radius:14px;padding:10px 14px;font-weight:800}#offline[hidden]{display:none}
-.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:800;text-decoration:none}
-main{padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
-.list input{flex:none;width:165px;min-height:44px}
+.weigh input{font:inherit;font-size:16px;min-width:0;flex:1;border:2px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:10px 14px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--soft);font-weight:800;font-size:11px}
+pre{white-space:pre-wrap;font:500 13px/1.5 inherit;font-family:inherit;background:var(--tint);border-radius:18px;padding:14px;margin:10px 0}
+.note{font-size:13px;color:var(--soft);text-align:center;padding:0 12px}
+#offline{background:var(--badbg);color:var(--bad);border-radius:18px;padding:12px 14px;font-weight:800}#offline[hidden]{display:none}
 </style>
 </head>
 <body>
+<header>
+  <a class="back" href="./">‹ Zurück</a>
+  <img src="apple-touch-icon.png" alt="Fiona">
+  <h1>Wie geht's Fiona?</h1>
+</header>
 <main>
-  <header><a class="back" href="./">‹ Zurück zu Fiona</a><h1>Fionas Gesundheit</h1></header>
   <div id="offline" role="alert" hidden>Keine Verbindung. Änderungen werden gerade nicht gespeichert.</div>
   <div id="ampel" role="status"></div>
   <nav role="tablist">
-    <button role="tab" id="t-heute" aria-selected="true">Heute</button>
-    <button role="tab" id="t-verlauf" aria-selected="false">Verlauf</button>
-    <button role="tab" id="t-vorsorge" aria-selected="false">Vorsorge</button>
+    <button role="tab" id="t-heute" aria-selected="true"><span>☀️</span>Heute</button>
+    <button role="tab" id="t-verlauf" aria-selected="false"><span>📈</span>Verlauf</button>
+    <button role="tab" id="t-vorsorge" aria-selected="false"><span>🗓️</span>Vorsorge</button>
   </nav>
 
   <section id="heute">
     <div class="card">
-      <h2>Tages-Check</h2>
-      <button class="big" id="allgood">Alles wie immer</button>
+      <h2>Kurzer Tages-Check</h2>
+      <button class="big" id="allgood">😺 Alles wie immer</button>
       <p class="sub" style="margin-top:12px">Oder antippen, was anders ist:</p>
       <div id="checks"></div>
     </div>
-    <div class="card"><h2>Tablette</h2><button class="big" id="pill"></button></div>
+    <div class="card"><h2>💊 Tablette</h2><button class="big" id="pill"></button></div>
     <div class="card">
-      <h2>Ist etwas aufgefallen?</h2>
+      <h2>👀 Ist etwas aufgefallen?</h2>
       <div class="chips" id="chips"></div>
       <p class="sub" style="margin-top:10px">Rot umrandet heißt: sofort beim Tierarzt anrufen. Nochmal antippen nimmt den Eintrag zurück. Gilt für heute.</p>
     </div>
@@ -79,18 +91,18 @@ main{padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(s
 
   <section id="verlauf" hidden>
     <div class="card">
-      <h2>Gewicht</h2>
+      <h2>⚖️ Gewicht</h2>
       <p id="trend" class="sub"></p>
       <div id="chart"></div>
       <div class="weigh"><input id="kg" inputmode="decimal" placeholder="z. B. 4,2 kg" aria-label="Neues Gewicht in Kilogramm"><button id="save">Speichern</button></div>
       <p class="sub" id="kgerr" role="alert"></p>
     </div>
-    <div class="card"><h2>Die letzten 7 Tage</h2><ul class="list" id="history"></ul></div>
+    <div class="card"><h2>📅 Die letzten 7 Tage</h2><ul class="list" id="history"></ul></div>
   </section>
 
   <section id="vorsorge" hidden>
-    <div class="card"><h2>Termine</h2><ul class="list" id="dates"></ul><p class="sub" style="margin-top:8px">Tragt das nächste Datum laut Impfpass oder Tierarzt ein.</p></div>
-    <div class="card"><h2>Für den Tierarzt</h2><p class="sub">Alles Wichtige auf einen Blick, zum Zeigen oder Kopieren.</p><pre id="report"></pre><button id="copy">Bericht kopieren</button></div>
+    <div class="card"><h2>💉 Nächste Termine</h2><ul class="list" id="dates"></ul><p class="sub" style="margin-top:8px">Tragt das nächste Datum laut Impfpass oder Tierarzt ein.</p></div>
+    <div class="card"><h2>🩺 Für den Tierarzt</h2><p class="sub">Alles Wichtige auf einen Blick, zum Zeigen oder Kopieren.</p><pre id="report"></pre><button id="copy">Bericht kopieren</button></div>
   </section>
 
   <p class="note">Die Ampel ersetzt keinen Tierarzt. Wirkt Fiona krank, ruft an, auch wenn hier alles grün ist.</p>
@@ -98,6 +110,7 @@ main{padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(s
 <script src="ampel.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const ICONS={'Erbrechen':'🤮','Durchfall':'💩','Humpelt':'🦵','Kratzt sich viel':'🐾','Niest / hustet':'🤧','Zecke':'🕷️','Wunde':'🩹','Atmet schwer':'😮‍💨','Presst auf dem Klo':'🚽','Giftiges gefressen?':'☠️'};
 let S=null,pills=[],tab='heute',raw='',undoTimer=0;
 const short=s=>alsDatum(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
 const kgf=v=>v.toFixed(2).replace('.',',');
@@ -128,15 +141,25 @@ function report(){
   return lines.join('\n');
 }
 
+// Die Zeilen werden nur einmal angelegt: ein ersetztes Datumsfeld würde auf dem iPhone die Auswahl schließen
+function renderDates(){
+  if(!$('dates').children.length)$('dates').innerHTML=TERMINE.map((n,i)=>'<li><div>'+n+'<br><span id="b'+i+'"></span></div><div class="when"><label class="date"><span id="l'+i+'"></span><input type="date" id="d'+i+'" data-t="'+n+'" aria-label="Nächster Termin: '+n+'"></label><button class="reset" id="r'+i+'" data-reset="'+n+'" aria-label="'+n+' zurücksetzen">✕</button></div></li>').join('');
+  TERMINE.forEach((n,i)=>{const v=S.termine[n]||'',left=v?Math.round((alsDatum(v)-alsDatum(iso()))/864e5):null,badge=$('b'+i);
+    badge.className=v?'pill '+(left<0?'r':left<=7?'y':''):'sub';
+    badge.textContent=!v?'noch offen':left<0?'überfällig':left===0?'heute':'in '+left+(left===1?' Tag':' Tagen');
+    $('l'+i).textContent=v?alsDatum(v).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'📅 Datum';
+    $('d'+i).value=v;$('r'+i).hidden=!v;
+  });
+}
 function render(){
   const [c,title,why]=ampel(S),t=S.tage[iso()]||{check:null,zeichen:[]};
-  $('ampel').className=c;$('ampel').innerHTML='<b>'+title+'</b><ul>'+why.map(w=>'<li>'+w+'</li>').join('')+'</ul>';
+  $('ampel').className=c;$('ampel').innerHTML='<span class="face" aria-hidden="true">'+({g:'😻',y:'🧐',r:'🚨'}[c]||'😺')+'</span><div><b>'+title+'</b><ul>'+why.map(w=>'<li>'+w+'</li>').join('')+'</ul></div>';
   for(const id of['heute','verlauf','vorsorge']){$(id).hidden=tab!==id;$('t-'+id).setAttribute('aria-selected',tab===id)}
   const allOk=t.check&&Object.values(t.check).every(v=>!v);
-  $('allgood').textContent=allOk?'✓ Heute alles wie immer':'Alles wie immer';
-  $('checks').innerHTML=CHECKS.map(([k,l,o])=>'<div class="row"><span>'+l+'</span>'+o.map((x,i)=>'<button data-k="'+k+'" data-v="'+i+'" aria-pressed="'+(t.check?.[k]===i)+'">'+x+'</button>').join('')+'</div>').join('');
+  $('allgood').textContent=allOk?'✅ Heute alles wie immer':'😺 Alles wie immer';
+  $('checks').innerHTML=CHECKS.map(([k,l,o])=>'<div class="row"><span>'+{fressen:'🍗',trinken:'💧',klo:'🚽',laune:'🐾'}[k]+' '+l+'</span><div>'+o.map((x,i)=>'<button data-k="'+k+'" data-v="'+i+'" aria-pressed="'+(t.check?.[k]===i)+'">'+x+'</button>').join('')+'</div></div>').join('');
   if(!undoTimer)$('pill').textContent=pillOn(0)?'✓ Heute um '+clock(pillOn(0))+' Uhr gegeben':'Tablette gegeben';
-  $('chips').innerHTML=SIGNS.map(([n,u])=>'<button data-s="'+n+'" class="'+(u?'not':'')+'" aria-pressed="'+t.zeichen.includes(n)+'">'+n+'</button>').join('');
+  $('chips').innerHTML=SIGNS.map(([n,u])=>'<button data-s="'+n+'" class="'+(u?'not':'')+'" aria-pressed="'+t.zeichen.includes(n)+'">'+ICONS[n]+' '+n+'</button>').join('');
 
   const w=Object.entries(S.gewicht).sort().slice(-6);
   if(w.length){
@@ -151,16 +174,15 @@ function render(){
   $('history').innerHTML=[0,1,2,3,4,5,6].map(i=>{const e=S.tage[iso(i)],odd=auffaellig(e),p=pillOn(i);
     return '<li><div>'+(i?short(iso(i)):'Heute')+'<small>'+(odd.join(', ')||(e?.check?'Alles wie immer':'Kein Check'))+' · '+(p?'Tablette '+clock(p)+' Uhr':'keine Tablette')+'</small></div><span class="pill '+(odd.length||!e?.check?'y':'')+'">'+(odd.length?'auffällig':e?.check?'gut':'offen')+'</span></li>'}).join('');
 
-  $('dates').innerHTML=TERMINE.map((n,i)=>{const v=S.termine[n],left=v?Math.round((alsDatum(v)-alsDatum(iso()))/864e5):null;
-    const badge=v?'<span class="pill '+(left<0?'r':left<=7?'y':'')+'">'+(left<0?'überfällig':left===0?'heute':'in '+left+(left===1?' Tag':' Tagen'))+'</span>':'<small>noch offen</small>';
-    return '<li><div>'+n+'<br>'+badge+'</div><input type="date" id="d'+i+'" data-t="'+n+'" value="'+(v||'')+'" aria-label="Nächster Termin: '+n+'"></li>'}).join('');
+  renderDates();
   $('report').textContent=report();
 }
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!S)return;
   const t=S.tage[iso()]||{zeichen:[]};
-  if(b.id.startsWith('t-')){tab=b.id.slice(2);render()}
+  if(b.dataset.reset){document.activeElement?.blur();api('api/gesundheit',{aktion:'termin',name:b.dataset.reset,datum:''})}
+  else if(b.id.startsWith('t-')){tab=b.id.slice(2);render()}
   else if(b.id==='allgood')aendern({aktion:'allesgut'});
   else if(b.dataset.k)aendern({aktion:'check',feld:b.dataset.k,wert:+b.dataset.v});
   else if(b.dataset.s)aendern({aktion:'zeichen',name:b.dataset.s,an:!t.zeichen.includes(b.dataset.s)});
@@ -177,6 +199,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='copy')navigator.clipboard.writeText(report()).then(()=>b.textContent='✓ Kopiert',()=>b.textContent='Bitte den Text oben markieren und kopieren');
 });
 document.addEventListener('change',e=>{if(e.target.dataset.t)api('api/gesundheit',{aktion:'termin',name:e.target.dataset.t,datum:e.target.value})});
+document.addEventListener('click',e=>{if(e.target.dataset?.t)try{e.target.showPicker()}catch(x){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)api('api/status')});
 setInterval(()=>{if(!document.hidden)api('api/status')},5000);
 api('api/status');

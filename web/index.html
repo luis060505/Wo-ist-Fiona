@@ -54,7 +54,6 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
 .panel button{min-height:52px;font-size:16px;border-radius:18px;margin-top:12px;background:#33203a;color:#fff;box-shadow:none}
 .panel #close{background:#f3e7dd;color:#33203a}
 .panel h3 small{font-weight:500;opacity:.6}
-#csvText{width:100%;height:110px;margin-top:10px;font:12px monospace}
 #toast{position:absolute;left:50%;top:38%;z-index:4;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;width:max-content;max-width:90%;padding:14px 22px;border-radius:22px;background:#ffc94d;color:#33203a;font-weight:800;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s cubic-bezier(.3,1.6,.5,1)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #offline{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 206px);transform:translateX(-50%);white-space:nowrap;background:#b3261e;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:700}
@@ -96,7 +95,6 @@ ul{list-style:none;font-size:13px}li{display:flex;justify-content:space-between;
     <h3>💊 Tablette, letzte 7 Tage</h3><div id="pills"></div><ul id="pillList"></ul>
     <h3>Letzte Ausflüge</h3><ul id="trips"></ul>
     <button id="download" type="button">⬇️ CSV herunterladen</button>
-    <button id="copy" type="button">📋 CSV kopieren</button><textarea id="csvText" readonly hidden aria-label="CSV-Daten"></textarea>
     <button id="close" type="button">Schließen</button>
   </div></div>
 </div>

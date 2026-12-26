@@ -58,14 +58,9 @@ function update(){
   $('pillList').innerHTML=(window.fionaPills||[]).slice(-14).reverse().map(t=>'<li><span>'+day(t)+'</span><b>'+clock(t)+' Uhr</b></li>').join('')||'<li><span>Noch keine Tablette eingetragen</span></li>';
   $('trips').innerHTML=done.slice(-5).reverse().map(([a,b])=>'<li><span>'+day(a)+', '+clock(a)+' – '+clock(b)+' Uhr</span><b>'+dur((b-a)/1000)+'</b></li>').join('')||'<li><span>Noch kein Ausflug beendet</span></li>';
 }
-$('level').onclick=()=>{$('sheet').hidden=false;$('csvText').hidden=true;$('copy').textContent='📋 CSV kopieren';update()};
+$('level').onclick=()=>{$('sheet').hidden=false;update()};
 $('close').onclick=()=>{$('sheet').hidden=true};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
-$('copy').onclick=async()=>{
-  const text=exportCsv();
-  try{await navigator.clipboard.writeText(text);$('copy').textContent='✅ Kopiert'}
-  catch(e){const a=$('csvText');a.hidden=false;a.value=text;a.select();$('copy').textContent='Unten markiert – bitte kopieren'}
-};
 $('download').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+exportCsv()],{type:'text/csv'}));
   a.download='fiona-ausfluege.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
