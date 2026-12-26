@@ -57,6 +57,7 @@ ul.list{list-style:none}
 .date:focus-within{outline:3px solid var(--accent)}
 .reset{width:48px;padding:0}.reset[hidden]{display:none}
 #delkg{width:100%;margin-top:8px;font-size:14px}#delkg[hidden]{display:none}
+#push{width:100%;background:var(--card);box-shadow:0 4px 16px rgba(80,35,60,.07)}#push:disabled{opacity:.55}#pushinfo{text-align:center;margin-top:4px}#pushinfo:empty{display:none}
 .weigh{display:flex;gap:8px;margin-top:12px}
 .weigh input{font:inherit;font-size:16px;min-width:0;flex:1;border:2px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:10px 14px}
 svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--soft);font-weight:800;font-size:11px}
@@ -76,6 +77,10 @@ pre{white-space:pre-wrap;font:500 13px/1.5 inherit;font-family:inherit;backgroun
 <main>
   <div id="offline" role="alert" hidden>Keine Verbindung. Änderungen werden gerade nicht gespeichert.</div>
   <div id="ampel" role="status"></div>
+  <div id="pushbox">
+    <button id="push" type="button" disabled>🔔 Benachrichtigung aktivieren</button>
+    <p class="sub" id="pushinfo" role="status"></p>
+  </div>
   <nav role="tablist">
     <button role="tab" id="t-heute" aria-selected="true"><span>☀️</span>Heute</button>
     <button role="tab" id="t-verlauf" aria-selected="false"><span>📈</span>Verlauf</button>
@@ -117,6 +122,7 @@ pre{white-space:pre-wrap;font:500 13px/1.5 inherit;font-family:inherit;backgroun
   <p class="note">Die Ampel ersetzt keinen Tierarzt. Wirkt Fiona krank, ruft an, auch wenn hier alles grün ist.</p>
 </main>
 <script src="ampel.js"></script>
+<script src="push.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ICONS={'Erbrechen':'🤮','Durchfall':'💩','Humpelt':'🦵','Kratzt sich viel':'🐾','Niest / hustet':'🤧','Zecke':'🕷️','Wunde':'🩹','Atmet schwer':'😮‍💨','Presst auf dem Klo':'🚽','Giftiges gefressen?':'☠️'};

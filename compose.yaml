@@ -9,7 +9,7 @@ services:
       proxy:
         aliases:
           - fiona
-    mem_limit: 64m
+    mem_limit: 128m
     cpus: 0.25
     pids_limit: 40
     read_only: true

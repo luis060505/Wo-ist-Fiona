@@ -4,6 +4,8 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import push
+
 WEB = Path(__file__).parent / "web"
 DATEN = Path(os.environ.get("FIONA_DATEN", "daten"))
 TYPEN = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png"}
@@ -57,13 +59,17 @@ def tablette(gegeben, tagesbeginn):
         heute = [t for t in alle if t >= tagesbeginn]
         if gegeben and not heute:
             alle.append(jetzt())
+            um = datetime.fromtimestamp(alle[-1] / 1000, push.ZEITZONE).strftime("%H:%M")
+            meldung = ("Fiona hat die Pille genommen. 💊", f"Um {um} Uhr.")
         elif not gegeben and heute:
             alle = [t for t in alle if t < tagesbeginn]
+            meldung = ("Pille zurückgenommen ⚠️", "Der Eintrag von heute wurde gelöscht.")
         else:
             return
         tmp = DATEN / "tabletten.tmp"
         tmp.write_text("".join(f"{t}\n" for t in alle))
         tmp.replace(DATEN / "tabletten.csv")
+        push.melde(*meldung)
 
 
 def setze_status(draussen):
@@ -170,6 +176,8 @@ class Anfrage(BaseHTTPRequestHandler):
             pfad = "/index.html"
         if pfad == "/foto.jpg" and foto_stand():
             return self.sende(200, (DATEN / "foto.jpg").read_bytes(), "image/jpeg")
+        if pfad == "/api/push":
+            return self.sende(200, json.dumps({"key": push.schluessel()}).encode())
         if pfad == "/api/status":
             return self.sende(200, json.dumps(antwort_status()).encode())
         datei = WEB / pfad.lstrip("/")
@@ -208,7 +216,7 @@ class Anfrage(BaseHTTPRequestHandler):
             return self.sende(415)
         try:
             laenge = int(self.headers.get("Content-Length", 0))
-            if not 0 < laenge < 1000:
+            if not 0 < laenge < 2000:
                 return self.sende(400)
             daten = json.loads(self.rfile.read(laenge))
             if not isinstance(daten, dict):
@@ -218,6 +226,13 @@ class Anfrage(BaseHTTPRequestHandler):
         if self.path == "/api/status" and isinstance(daten.get("out"), bool):
             setze_status(daten["out"])
             return self.sende(200, json.dumps(antwort_status()).encode())
+        if self.path == "/api/push":
+            if daten.get("an") is False:
+                push.abmelden(str(daten.get("endpoint")))
+                return self.sende(200, b"{}")
+            if push.anmelden(daten.get("abo"), daten.get("herkunft")):
+                return self.sende(200, b"{}")
+            return self.sende(400)
         if self.path == "/api/gesundheit" and setze_gesundheit(daten):
             return self.sende(200, json.dumps(antwort_status()).encode())
         gegeben, beginn = daten.get("gegeben"), daten.get("tagesbeginn")
@@ -230,4 +245,5 @@ class Anfrage(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     DATEN.mkdir(parents=True, exist_ok=True)
+    push.starte(DATEN, lies_tabletten, lies_gesundheit)
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("FIONA_PORT", 8780))), Anfrage).serve_forever()
